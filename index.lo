@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PENALTY ÉLÉPHANTS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#14532d;color:white;text-align:center;padding:14px}
+h1{font-size:28px} h1 span{color:#f97316}
+#score{font-size:18px;font-weight:bold;margin:12px}
+#terrain{position:relative;max-width:520px;height:430px;margin:auto;background:linear-gradient(#38bdf8 0 38%,#22c55e 38%);border-radius:20px;overflow:hidden;border:4px solid white}
+#but{position:absolute;top:35px;left:8%;width:84%;height:190px;border:6px solid white;border-bottom:none;background:rgba(255,255,255,.18)}
+.zone{position:absolute;width:33.33%;height:50%;cursor:pointer}
+#gardien{position:absolute;top:105px;left:50%;transform:translateX(-50%);font-size:74px;transition:.45s;z-index:3}
+#ballon{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:52px;transition:.45s;z-index:4}
+#message{font-size:24px;font-weight:bold;min-height:36px;margin:14px}
+button{background:#f97316;color:white;border:none;padding:13px 24px;border-radius:25px;font-weight:bold;font-size:16px}
+</style>
+</head>
+<body>
+<h1>PENALTY <span>ÉLÉPHANTS</span> ⚽🇨🇮</h1>
+<div id="score">⚽ Buts : 0 &nbsp;|&nbsp; 🧤 Arrêts : 0 &nbsp;|&nbsp; 🎯 Tirs : 0/5</div>
+
+<div id="terrain">
+  <div id="but"></div>
+  <div id="gardien">🧤</div>
+  <div id="ballon">⚽</div>
+</div>
+
+<div id="message">Clique dans le but pour tirer !</div>
+<button onclick="recommencer()">🔄 Recommencer</button>
+
+<script>
+let buts=0,arrets=0,tirs=0,occupe=false;
+const positions=[
+ {x:"22%",y:"70px",gx:"24%"},{x:"50%",y:"70px",gx:"50%"},{x:"78%",y:"70px",gx:"76%"},
+ {x:"22%",y:"165px",gx:"24%"},{x:"50%",y:"165px",gx:"50%"},{x:"78%",y:"165px",gx:"76%"}
+];
+const terrain=document.getElementById("terrain");
+positions.forEach((p,n)=>{
+ let z=document.createElement("div");
+ z.className="zone";
+ z.style.left=(n%3)*33.33+8+"%";
+ z.style.top=n<3?"35px":"130px";
+ z.style.width="28%"; z.style.height="95px"; z.style.zIndex=5;
+ z.onclick=()=>tirer(n);
+ terrain.appendChild(z);
+});
+function tirer(n){
+ if(occupe||tirs>=5)return;
+ occupe=true; tirs++;
+ let gardienChoix=Math.floor(Math.random()*6);
+ let p=positions[n], g=positions[gardienChoix];
+ let ballon=document.getElementById("ballon");
+ let gardien=document.getElementById("gardien");
+ ballon.style.left=p.x; ballon.style.bottom="auto"; ballon.style.top=p.y; ballon.style.fontSize="34px";
+ gardien.style.left=g.gx; gardien.style.top=gardienChoix<3?"45px":"120px";
+ setTimeout(()=>{
+   if(n===gardienChoix){arrets++;document.getElementById("message").innerText="🧤 ARRÊT DU GARDIEN !";}
+   else{buts++;document.getElementById("message").innerText="⚽ BUUUUT ! 🇨🇮🔥";}
+   document.getElementById("score").innerHTML=`⚽ Buts : ${buts} &nbsp;|&nbsp; 🧤 Arrêts : ${arrets} &nbsp;|&nbsp; 🎯 Tirs : ${tirs}/5`;
+   if(tirs>=5){
+     document.getElementById("message").innerText=buts>=3?`🏆 VICTOIRE ! ${buts}/5 buts, tu es un champion !`:`😅 Défaite ${buts}/5... Recommence !`;
+   }
+   setTimeout(()=>{
+     ballon.style.left="50%";ballon.style.top="auto";ballon.style.bottom="28px";ballon.style.fontSize="52px";
+     gardien.style.left="50%";gardien.style.top="105px";occupe=false;
+   },900);
+ },480);
+}
+function recommencer(){buts=0;arrets=0;tirs=0;document.getElementById("score").innerHTML="⚽ Buts : 0 &nbsp;|&nbsp; 🧤 Arrêts : 0 &nbsp;|&nbsp; 🎯 Tirs : 0/5";document.getElementById("message").innerText="Clique dans le but pour tirer !";}
+</script>
+</body>
+</html>
